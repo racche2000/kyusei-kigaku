@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique&family=Shippori+Mincho:wght@400;500;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <title>九星早見盤</title>
 <style>
@@ -813,6 +814,33 @@
         </table>
       </div>
       <p class="journey-text small-note" id="travelTripNote">&mdash;</p>
+    </div>
+
+    <div class="journey-card">
+      <span class="kind">旅行へ行く日の方位（日盤ベース）</span>
+      <div class="dest-check-row">
+        <div class="field">
+          <label for="tripDateInput">旅行へ行く日</label>
+          <input type="date" id="tripDateInput" min="1900-01-01" max="2035-12-31">
+        </div>
+        <button type="button" id="tripDateBtn">この日の方位を調べる</button>
+      </div>
+      <p class="board-caption" id="tripBoardCaption">&mdash;</p>
+      <svg class="octa-board" id="tripBoard" viewBox="0 0 360 360" role="img" aria-label="旅行へ行く日の方位盤"></svg>
+      <div class="octa-legend">
+        <span><i class="swatch good"></i>吉方位</span>
+        <span><i class="swatch caution"></i>凶方位</span>
+      </div>
+      <div class="notes-grid">
+        <div class="note-block">
+          <span class="note-title">吉方位</span>
+          <p class="note-body" id="tripKippouText">生年月日を入力し、旅行へ行く日を選んで「この日の方位を調べる」を押してください。</p>
+        </div>
+        <div class="note-block">
+          <span class="note-title">注意すべき方位</span>
+          <p class="note-body" id="tripKyouhouText">&mdash;</p>
+        </div>
+      </div>
     </div>
 
     <div class="journey-card">
@@ -1767,6 +1795,27 @@
     sigEl.textContent = sig;
   });
 
+  // 旅行へ行く日の方位（その日1日の日盤だけで、全方位の吉凶を一覧表示する）。
+  // 自宅からの方位判定と違い、現住所・目的地の入力は不要。
+  document.getElementById("tripDateBtn").addEventListener("click", () => {
+    const kippouEl = document.getElementById("tripKippouText");
+    if (!userHonmei) {
+      kippouEl.textContent = "先に生年月日を入力して「調べる」を押してください。";
+      return;
+    }
+    const val = document.getElementById("tripDateInput").value;
+    if (!val) {
+      kippouEl.textContent = "旅行へ行く日を選んでください。";
+      return;
+    }
+    const [ty, tm, td] = val.split("-").map(Number);
+    const tripDate = new Date(ty, tm - 1, td);
+    const period = computePeriodFor(tripDate, "day");
+    renderPersonBoard(userHonmei, period, {
+      caption: "tripBoardCaption", svg: "tripBoard", kippou: "tripKippouText", kyouhou: "tripKyouhouText",
+    });
+  });
+
   function computePeriodFor(dateObj, boardType) {
     const y = dateObj.getFullYear(), m = dateObj.getMonth() + 1, d = dateObj.getDate();
     const kigakuYear = kigakuYearOf(y, m, d);
@@ -1868,3 +1917,5 @@
 
   renderCurrentBoard();
 </script>
+
+</body></html>
